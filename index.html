@@ -1,0 +1,457 @@
+
+<style>
+*{box-sizing:border-box}
+.app{max-width:420px;margin:0 auto;font-size:14px;color:var(--color-text-primary)}
+.screen{display:none}
+.screen.active{display:block}
+.header{background:#1D9E75;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0;padding:16px 20px}
+.header h2{margin:0;font-size:16px;font-weight:500;color:#fff}
+.header p{margin:4px 0 0;font-size:12px;opacity:0.85;color:#fff}
+.body{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-top:none;border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg);padding:20px}
+.step-bar{display:flex;gap:6px;margin-bottom:18px}
+.step-dot{flex:1;height:4px;border-radius:2px;background:var(--color-border-tertiary)}
+.step-dot.done{background:#1D9E75}
+.step-dot.active{background:#5DCAA5}
+.field-label{font-size:12px;color:var(--color-text-secondary);margin:0 0 6px;font-weight:500}
+.chip-group{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+.chip{padding:6px 13px;border-radius:20px;border:0.5px solid var(--color-border-secondary);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);transition:all 0.15s}
+.chip.selected{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+.chip:hover{background:var(--color-background-secondary)}
+.custom-input-row{display:flex;gap:8px;margin-top:8px;margin-bottom:14px}
+.custom-input-row input{flex:1;padding:7px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px}
+.custom-input-row input::placeholder{color:var(--color-text-secondary)}
+.custom-input-row button{padding:7px 14px;border-radius:var(--border-radius-md);border:0.5px solid #1D9E75;background:#E1F5EE;color:#085041;font-size:13px;cursor:pointer;white-space:nowrap}
+.custom-input-row button:hover{background:#9FE1CB}
+.added-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.added-tag{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#EEEDFE;border:0.5px solid #AFA9EC;font-size:12px;color:#3C3489}
+.added-tag .rm{cursor:pointer;font-size:14px;line-height:1;color:#7F77DD}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-row span{font-size:13px}
+.tog{width:36px;height:20px;border-radius:10px;background:var(--color-border-secondary);cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0}
+.tog.on{background:#1D9E75}
+.tog::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.2s}
+.tog.on::after{transform:translateX(16px)}
+.btn{width:100%;padding:11px;border-radius:var(--border-radius-md);border:none;background:#1D9E75;color:#fff;font-size:14px;font-weight:500;cursor:pointer;margin-top:14px;transition:opacity 0.15s}
+.btn:hover{opacity:0.88}
+.btn-sec{background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary)}
+.alert-box{border-radius:var(--border-radius-md);padding:11px 13px;margin-bottom:10px;font-size:13px;line-height:1.5}
+.alert-warn{background:var(--color-background-warning);border:0.5px solid var(--color-border-warning);color:var(--color-text-warning)}
+.alert-ok{background:var(--color-background-success);border:0.5px solid var(--color-border-success);color:var(--color-text-success)}
+.alert-danger{background:var(--color-background-danger);border:0.5px solid var(--color-border-danger);color:var(--color-text-danger)}
+.rec-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:13px;margin-bottom:9px}
+.rec-card h4{margin:0 0 4px;font-size:14px;font-weight:500}
+.rec-card p{margin:0;font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-bottom:5px}
+.badge-best{background:#E1F5EE;color:#085041}
+.badge-alt{background:#EEEDFE;color:#3C3489}
+.badge-warn{background:#FAEEDA;color:#633806}
+.sec-title{font-size:13px;font-weight:500;margin:14px 0 8px}
+.age-row{display:flex;gap:8px;margin-bottom:14px}
+.age-row input{width:90px;padding:8px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:14px 0}
+</style>
+
+<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:16px">
+<div class="app">
+
+  <!-- HOME -->
+  <div id="s0" class="screen active">
+    <div class="header">
+      <h2>OTCECA</h2>
+      <p>AI-powered OTC medication guide</p>
+    </div>
+    <div class="body" style="text-align:center;padding:32px 20px">
+      <div style="width:56px;height:56px;border-radius:50%;background:#E1F5EE;margin:0 auto 16px;display:flex;align-items:center;justify-content:center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <p style="font-size:15px;font-weight:500;margin:0 0 6px">Welcome back, Sarah</p>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 24px;line-height:1.5">Get personalized OTC guidance based on your health profile.</p>
+      <button class="btn" onclick="go(1)">Check my symptoms</button>
+      <button class="btn btn-sec" style="margin-top:8px" onclick="go(5)">View my medications</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: SYMPTOMS -->
+  <div id="s1" class="screen">
+    <div class="header">
+      <h2>Step 1 of 4 — Symptoms</h2>
+      <p>Select or type what you are experiencing</p>
+    </div>
+    <div class="body">
+      <div class="step-bar">
+        <div class="step-dot done"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <p class="field-label">How long have you had symptoms?</p>
+      <div class="chip-group" id="dur">
+        <div class="chip" onclick="pick(this,'dur')">Today</div>
+        <div class="chip" onclick="pick(this,'dur')">1–2 days</div>
+        <div class="chip" onclick="pick(this,'dur')">3–5 days</div>
+        <div class="chip" onclick="pick(this,'dur')">Over a week</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="field-label">Select your symptoms</p>
+      <div class="chip-group" id="sym">
+        <div class="chip" onclick="toggle(this)">Headache</div>
+        <div class="chip" onclick="toggle(this)">Runny nose</div>
+        <div class="chip" onclick="toggle(this)">Sore throat</div>
+        <div class="chip" onclick="toggle(this)">Cough</div>
+        <div class="chip" onclick="toggle(this)">Fever</div>
+        <div class="chip" onclick="toggle(this)">Body aches</div>
+        <div class="chip" onclick="toggle(this)">Nausea</div>
+        <div class="chip" onclick="toggle(this)">Congestion</div>
+        <div class="chip" onclick="toggle(this)">Fatigue</div>
+        <div class="chip" onclick="toggle(this)">Heartburn</div>
+        <div class="chip" onclick="toggle(this)">Diarrhea</div>
+        <div class="chip" onclick="toggle(this)">Itchy eyes</div>
+      </div>
+
+      <p class="field-label" style="margin-top:10px">Add a symptom not listed above</p>
+      <div class="custom-input-row">
+        <input type="text" id="sym-input" placeholder="e.g. ear pain, dizziness..." onkeydown="if(event.key==='Enter')addCustom('sym-input','sym-custom')"/>
+        <button onclick="addCustom('sym-input','sym-custom')">+ Add</button>
+      </div>
+      <div class="added-tags" id="sym-custom"></div>
+
+      <button class="btn" onclick="go(2)">Next</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: PROFILE -->
+  <div id="s2" class="screen">
+    <div class="header">
+      <h2>Step 2 of 4 — Your profile</h2>
+      <p>Helps us personalize your recommendations</p>
+    </div>
+    <div class="body">
+      <div class="step-bar">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <p class="field-label">Age</p>
+      <div class="age-row">
+        <input type="number" id="age" value="34" min="1" max="110" placeholder="Age"/>
+      </div>
+
+      <p class="field-label">Current conditions (select all that apply)</p>
+      <div class="chip-group" id="cond">
+        <div class="chip" onclick="toggle(this)">Hypertension</div>
+        <div class="chip" onclick="toggle(this)">Diabetes</div>
+        <div class="chip" onclick="toggle(this)">Kidney disease</div>
+        <div class="chip" onclick="toggle(this)">Liver disease</div>
+        <div class="chip" onclick="toggle(this)">Asthma</div>
+        <div class="chip" onclick="toggle(this)">None</div>
+      </div>
+      <p class="field-label" style="margin-top:10px">Add a condition not listed</p>
+      <div class="custom-input-row">
+        <input type="text" id="cond-input" placeholder="e.g. thyroid disease, GERD..." onkeydown="if(event.key==='Enter')addCustom('cond-input','cond-custom')"/>
+        <button onclick="addCustom('cond-input','cond-custom')">+ Add</button>
+      </div>
+      <div class="added-tags" id="cond-custom"></div>
+
+      <div class="divider"></div>
+
+      <p class="field-label">Known allergies</p>
+      <div class="chip-group" id="allergy">
+        <div class="chip" onclick="toggle(this)">Aspirin / NSAIDs</div>
+        <div class="chip" onclick="toggle(this)">Penicillin</div>
+        <div class="chip" onclick="toggle(this)">Sulfa drugs</div>
+        <div class="chip" onclick="toggle(this)">Codeine</div>
+        <div class="chip" onclick="toggle(this)">None</div>
+      </div>
+      <p class="field-label" style="margin-top:10px">Add an allergy not listed</p>
+      <div class="custom-input-row">
+        <input type="text" id="allergy-input" placeholder="e.g. latex, shellfish, dye..." onkeydown="if(event.key==='Enter')addCustom('allergy-input','allergy-custom')"/>
+        <button onclick="addCustom('allergy-input','allergy-custom')">+ Add</button>
+      </div>
+      <div class="added-tags" id="allergy-custom"></div>
+
+      <button class="btn" onclick="go(3)">Next</button>
+      <button class="btn btn-sec" style="margin-top:8px" onclick="go(1)">Back</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: MEDICATIONS -->
+  <div id="s3" class="screen">
+    <div class="header">
+      <h2>Step 3 of 4 — Current medications</h2>
+      <p>We check for drug interactions</p>
+    </div>
+    <div class="body">
+      <div class="step-bar">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <p class="field-label">Are you currently taking any of these?</p>
+      <div id="meds-list">
+        <div class="toggle-row"><span>Lisinopril (blood pressure)</span><div class="tog" onclick="togIt(this)"></div></div>
+        <div class="toggle-row"><span>Metformin (diabetes)</span><div class="tog" onclick="togIt(this)"></div></div>
+        <div class="toggle-row"><span>Warfarin (blood thinner)</span><div class="tog" onclick="togIt(this)"></div></div>
+        <div class="toggle-row"><span>Sertraline (antidepressant)</span><div class="tog" onclick="togIt(this)"></div></div>
+        <div class="toggle-row"><span>Omeprazole (acid reflux)</span><div class="tog" onclick="togIt(this)"></div></div>
+        <div class="toggle-row"><span>Atorvastatin (cholesterol)</span><div class="tog" onclick="togIt(this)"></div></div>
+        <div class="toggle-row"><span>Levothyroxine (thyroid)</span><div class="tog" onclick="togIt(this)"></div></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="field-label">Add a medication not listed</p>
+      <div class="custom-input-row">
+        <input type="text" id="med-input" placeholder="e.g. amlodipine, gabapentin..." onkeydown="if(event.key==='Enter')addCustomMed()"/>
+        <button onclick="addCustomMed()">+ Add</button>
+      </div>
+      <div id="med-custom-list" style="display:flex;flex-direction:column;gap:0"></div>
+
+      <button class="btn" onclick="analyze()">Analyze & get recommendations</button>
+      <button class="btn btn-sec" style="margin-top:8px" onclick="go(2)">Back</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="s4" class="screen">
+    <div class="header">
+      <h2>Your OTC recommendations</h2>
+      <p id="rec-sub">Based on your profile</p>
+    </div>
+    <div class="body">
+      <div class="step-bar">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+      </div>
+      <div id="rec-body"></div>
+      <button class="btn btn-sec" style="margin-top:4px" onclick="go(0)">Start over</button>
+    </div>
+  </div>
+
+  <!-- MY MEDICATIONS -->
+  <div id="s5" class="screen">
+    <div class="header" style="background:#534AB7">
+      <h2>My medications</h2>
+      <p>Sarah's current medication list</p>
+    </div>
+    <div class="body">
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+        <div class="rec-card">
+          <div class="badge badge-alt">Prescription</div>
+          <h4>Lisinopril 10mg</h4>
+          <p>Once daily — blood pressure · Last refill: Mar 15, 2026</p>
+        </div>
+        <div class="rec-card">
+          <div class="badge badge-alt">Prescription</div>
+          <h4>Metformin 500mg</h4>
+          <p>Twice daily — diabetes · Last refill: Feb 28, 2026</p>
+        </div>
+        <div class="rec-card">
+          <div class="badge badge-best">OTC</div>
+          <h4>Loratadine 10mg</h4>
+          <p>As needed — seasonal allergies · Added: Jan 10, 2026</p>
+        </div>
+      </div>
+      <button class="btn" onclick="go(1)">Check symptoms now</button>
+      <button class="btn btn-sec" style="margin-top:8px" onclick="go(0)">Back to home</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+var customMeds=[];
+
+function go(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  var map={0:'s0',1:'s1',2:'s2',3:'s3',4:'s4',5:'s5'};
+  var el=document.getElementById(map[n]||'s0');
+  if(el)el.classList.add('active');
+}
+
+function pick(el,grp){
+  document.querySelectorAll('#'+grp+' .chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggle(el){el.classList.toggle('selected')}
+function togIt(el){el.classList.toggle('on')}
+
+function addCustom(inputId, containerId){
+  var inp=document.getElementById(inputId);
+  var val=inp.value.trim();
+  if(!val)return;
+  var container=document.getElementById(containerId);
+  var tag=document.createElement('div');
+  tag.className='added-tag';
+  tag.dataset.value=val;
+  tag.innerHTML=val+' <span class="rm" onclick="this.parentElement.remove()">x</span>';
+  container.appendChild(tag);
+  inp.value='';
+  inp.focus();
+}
+
+function addCustomMed(){
+  var inp=document.getElementById('med-input');
+  var val=inp.value.trim();
+  if(!val)return;
+  var list=document.getElementById('med-custom-list');
+  var row=document.createElement('div');
+  row.className='toggle-row';
+  row.dataset.medname=val;
+  row.innerHTML='<span>'+val+' (added)</span><div class="tog on" onclick="togIt(this)"></div>';
+  list.appendChild(row);
+  inp.value='';
+  inp.focus();
+}
+
+function getSelected(grpId){
+  return Array.from(document.querySelectorAll('#'+grpId+' .chip.selected')).map(c=>c.textContent.trim());
+}
+function getCustomTags(containerId){
+  return Array.from(document.querySelectorAll('#'+containerId+' .added-tag')).map(t=>t.dataset.value);
+}
+function getToggledOn(){
+  var preset=Array.from(document.querySelectorAll('#meds-list .tog.on')).map(t=>t.previousElementSibling.textContent.trim());
+  var custom=Array.from(document.querySelectorAll('#med-custom-list .tog.on')).map(t=>t.closest('.toggle-row').dataset.medname||'');
+  return preset.concat(custom).filter(Boolean);
+}
+
+function analyze(){
+  var syms=getSelected('sym').concat(getCustomTags('sym-custom'));
+  var conds=getSelected('cond').concat(getCustomTags('cond-custom'));
+  var meds=getToggledOn();
+  var allergies=getSelected('allergy').concat(getCustomTags('allergy-custom'));
+  var age=parseInt(document.getElementById('age').value)||34;
+
+  var hasWarfarin=meds.some(m=>m.toLowerCase().includes('warfarin'));
+  var hasLisinopril=meds.some(m=>m.toLowerCase().includes('lisinopril'));
+  var hasSertraline=meds.some(m=>m.toLowerCase().includes('sertraline'));
+  var hasOmeprazole=meds.some(m=>m.toLowerCase().includes('omeprazole'));
+  var hasNSAIDAllergy=allergies.some(a=>a.toLowerCase().includes('aspirin')||a.toLowerCase().includes('nsaid'));
+  var hasKidney=conds.some(c=>c.toLowerCase().includes('kidney'));
+  var hasLiver=conds.some(c=>c.toLowerCase().includes('liver'));
+  var hasHTN=conds.some(c=>c.toLowerCase().includes('hypertension'));
+  var hasAsthma=conds.some(c=>c.toLowerCase().includes('asthma'));
+  var hasHeadache=syms.some(s=>s.toLowerCase().includes('headache'));
+  var hasFever=syms.some(s=>s.toLowerCase().includes('fever'));
+  var hasCough=syms.some(s=>s.toLowerCase().includes('cough'));
+  var hasNausea=syms.some(s=>s.toLowerCase().includes('nausea'));
+  var hasHeartburn=syms.some(s=>s.toLowerCase().includes('heartburn'));
+  var hasSoreThroat=syms.some(s=>s.toLowerCase().includes('sore throat'));
+  var hasCongest=syms.some(s=>s.toLowerCase().includes('congestion'));
+  var hasDiarrhea=syms.some(s=>s.toLowerCase().includes('diarrhea'));
+  var hasItchyEyes=syms.some(s=>s.toLowerCase().includes('itchy'));
+  var hasCustomSym=getCustomTags('sym-custom').length>0;
+
+  var alerts=[];
+  var recs=[];
+
+  if(hasNSAIDAllergy) alerts.push({type:'danger',text:'NSAID/Aspirin allergy on file — ibuprofen and naproxen are excluded from all recommendations.'});
+  if(hasWarfarin) alerts.push({type:'warn',text:'You are taking Warfarin. Ibuprofen and naproxen increase bleeding risk significantly. NSAIDs are excluded.'});
+  if(hasLisinopril&&hasHTN) alerts.push({type:'warn',text:'Decongestants (pseudoephedrine, phenylephrine) can raise blood pressure. Avoid with Lisinopril.'});
+  if(hasKidney) alerts.push({type:'warn',text:'Kidney disease detected — NSAIDs are contraindicated. Acetaminophen preferred for pain and fever.'});
+  if(hasLiver) alerts.push({type:'warn',text:'Liver disease detected — keep acetaminophen under 2,000 mg/day. Avoid alcohol-containing formulas.'});
+  if(hasSertraline&&hasCough) alerts.push({type:'warn',text:'Dextromethorphan (DM cough syrup) may interact with Sertraline (serotonin syndrome risk). Use with caution — consult a pharmacist.'});
+  if(hasCustomSym) alerts.push({type:'warn',text:'You entered a custom symptom. For symptoms not listed here, please consult a pharmacist or physician for personalized guidance.'});
+
+  var painOk=!hasNSAIDAllergy&&!hasWarfarin&&!hasKidney;
+  var maxTylenol=hasLiver?2000:age>=65?3000:4000;
+
+  if(hasHeadache||hasFever){
+    recs.push({badge:'Best match',bclass:'badge-best',name:'Acetaminophen (Tylenol) 500mg',desc:'Take 2 tablets every 6 hours as needed. Max '+maxTylenol+'mg/day for your profile. Safe with most medications including Lisinopril and Metformin.'});
+    if(painOk&&!hasHTN&&!hasKidney){
+      recs.push({badge:'Alternative',bclass:'badge-alt',name:'Ibuprofen (Advil) 200mg',desc:'Take 1–2 tablets every 6–8 hours with food. Max 1,200mg/day OTC dose. Avoid if you have hypertension, kidney issues, or are on blood thinners.'});
+    }
+  }
+
+  if(hasCough){
+    if(!hasSertraline){
+      recs.push({badge:'Best match',bclass:'badge-best',name:'Dextromethorphan (Robitussin DM)',desc:'For dry cough. Take 10–20ml every 4 hours. Safe with most medications on your profile.'});
+    } else {
+      recs.push({badge:'Safer choice',bclass:'badge-warn',name:'Guaifenesin (Mucinex) 400mg',desc:'Expectorant for chest congestion/cough. Safe with Sertraline. Take with plenty of water every 4 hours.'});
+    }
+  }
+
+  if(hasCongest||hasSoreThroat){
+    if(!hasHTN&&!hasLisinopril){
+      recs.push({badge:'Best match',bclass:'badge-best',name:'Pseudoephedrine (Sudafed) 30mg',desc:'Nasal decongestant. Take 1 tablet every 4–6 hours. Not suitable with hypertension or heart medications.'});
+    } else {
+      recs.push({badge:'Safer choice',bclass:'badge-warn',name:'Saline nasal spray',desc:'Non-medicated decongestant. Safe with all medications. Use 2–3 sprays per nostril as needed throughout the day.'});
+      recs.push({badge:'Alternative',bclass:'badge-alt',name:'Oxymetazoline (Afrin) 0.05% spray',desc:'Short-term use only (max 3 days) to avoid rebound congestion. Less systemic absorption than oral decongestants.'});
+    }
+  }
+
+  if(hasItchyEyes||syms.some(s=>s.toLowerCase().includes('allerg'))){
+    recs.push({badge:'Best match',bclass:'badge-best',name:'Loratadine (Claritin) 10mg',desc:'Non-drowsy antihistamine. Once daily. Safe with Lisinopril and Metformin. Good for itchy eyes, runny nose, and allergy symptoms.'});
+  }
+
+  if(hasNausea){
+    var ok=!hasWarfarin;
+    if(ok){
+      recs.push({badge:'Best match',bclass:'badge-best',name:'Bismuth subsalicylate (Pepto-Bismol)',desc:'For nausea and upset stomach. 2 tablets every 30–60 min as needed. Max 8 doses/day.'});
+    }
+    recs.push({badge:ok?'Alternative':'Best match',bclass:ok?'badge-alt':'badge-best',name:'Dimenhydrinate (Dramamine)',desc:'For nausea and motion sickness. Take 50–100mg every 4–6 hours. May cause drowsiness.'});
+  }
+
+  if(hasDiarrhea){
+    recs.push({badge:'Best match',bclass:'badge-best',name:'Loperamide (Imodium) 2mg',desc:'Take 2 capsules initially, then 1 after each loose stool. Max 8mg/day OTC. Do not use if you have fever or bloody stool.'});
+  }
+
+  if(hasHeartburn){
+    if(!hasOmeprazole){
+      recs.push({badge:'Best match',bclass:'badge-best',name:'Famotidine (Pepcid AC) 10mg',desc:'H2 blocker. Take 1 tablet 15–60 min before meals. Effective for occasional heartburn. Safe with your current medications.'});
+      recs.push({badge:'Alternative',bclass:'badge-alt',name:'Calcium carbonate (Tums) 500mg',desc:'Antacid for immediate relief. Chew 2–4 tablets as symptoms occur. Fast-acting but shorter duration than Famotidine.'});
+    } else {
+      recs.push({badge:'Note',bclass:'badge-warn',name:'You are already taking Omeprazole',desc:'Omeprazole (a PPI) should already be managing your acid reflux. If symptoms persist, consult your pharmacist or physician for medication review.'});
+    }
+  }
+
+  if(recs.length===0){
+    recs.push({badge:'General care',bclass:'badge-alt',name:'Rest and hydration',desc:'Based on your profile, supportive care is recommended. Drink fluids and rest. If symptoms worsen or persist beyond 5–7 days, see a healthcare provider.'});
+  }
+
+  var durSel=getSelected('dur');
+  if(durSel.includes('Over a week')){
+    alerts.push({type:'warn',text:'Symptoms lasting over a week — a pharmacist or physician visit is recommended.'});
+  }
+  if(age>=65){
+    alerts.push({type:'warn',text:'Age 65+: Lower doses recommended for most OTC medications. Review all dosing guidance carefully.'});
+  }
+
+  var customCondList=getCustomTags('cond-custom');
+  var customMedList=Array.from(document.querySelectorAll('#med-custom-list .toggle-row')).filter(r=>r.querySelector('.tog.on')).map(r=>r.dataset.medname);
+  var customAllergyList=getCustomTags('allergy-custom');
+
+  if(customCondList.length||customMedList.length||customAllergyList.length){
+    var items=[];
+    if(customCondList.length) items.push('condition(s): '+customCondList.join(', '));
+    if(customMedList.length) items.push('medication(s): '+customMedList.join(', '));
+    if(customAllergyList.length) items.push('allerg(y/ies): '+customAllergyList.join(', '));
+    alerts.push({type:'warn',text:'You entered custom '+items.join('; ')+'. These were noted but full interaction checking requires a pharmacist review.'});
+  }
+
+  var html='';
+  alerts.forEach(function(a){html+='<div class="alert-box alert-'+a.type+'">'+a.text+'</div>';});
+  html+='<p class="sec-title">Recommended OTC options</p>';
+  recs.forEach(function(r){html+='<div class="rec-card"><div class="badge '+r.bclass+'">'+r.badge+'</div><h4>'+r.name+'</h4><p>'+r.desc+'</p></div>';});
+  html+='<p style="font-size:11px;color:var(--color-text-secondary);margin-top:12px;line-height:1.5">Demo only. Always confirm with a licensed pharmacist before use.</p>';
+
+  document.getElementById('rec-body').innerHTML=html;
+  var symLabel=syms.length?syms.slice(0,3).join(', ')+(syms.length>3?' +more':''):'your symptoms';
+  document.getElementById('rec-sub').textContent='For '+symLabel+' · Age '+age;
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s4').classList.add('active');
+}
+</script>
